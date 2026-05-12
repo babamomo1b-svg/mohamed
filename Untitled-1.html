@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DABINO - مواقيت الصلاة والأذكار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8D5A3;
+      --green-deep: #1A3A2A;
+      --green-mid: #2E5C3E;
+      --green-light: #4A8B60;
+      --cream: #F7F3E9;
+    }
+    html, body {
+      height: 100%;
+      font-family: 'Tajawal', sans-serif;
+      background: #0D2018;
+      color: #F7F3E9;
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #1A3A2A 0%, #0D2018 60%, #1A3A2A 100%);
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      padding: 28px 24px 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(201,168,76,0.25);
+      position: relative;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #C9A84C, transparent);
+    }
+    .brand {
+      font-family: 'Amiri', serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: #C9A84C;
+      letter-spacing: 8px;
+      margin-bottom: 2px;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(201,168,76,0.6);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .date-info { font-size: 13px; color: rgba(247,243,233,0.7); }
+    .hijri {
+      font-family: 'Amiri', serif;
+      font-size: 15px;
+      color: #E8D5A3;
+      margin-top: 4px;
+    }
+    .location-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(247,243,233,0.6);
+      margin-top: 8px;
+    }
+    .location-bar svg { width: 13px; height: 13px; fill: currentColor; }
+    .next-prayer {
+      margin: 16px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .next-label {
+      font-size: 11px;
+      color: rgba(201,168,76,0.7);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .next-name {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      color: #C9A84C;
+      font-weight: 700;
+    }
+    .countdown {
+      font-size: 28px;
+      font-weight: 700;
+      color: #F7F3E9;
+      letter-spacing: 2px;
+    }
+    .count-label {
+      font-size: 10px;
+      color: rgba(247,243,233,0.5);
+      text-align: center;
+      margin-top: 2px;
+    }
+    .tabs {
+      display: flex;
+      margin: 0 16px 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-family: 'Tajawal', sans-serif;
+      color: rgba(247,243,233,0.5);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: none;
+      border: none;
+    }
+    .tab.active {
+      background: rgba(201,168,76,0.2);
+      color: #C9A84C;
+    }
+    .prayers-grid {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .prayer-row {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 12px 16px;
+      transition: all 0.2s;
+    }
+    .prayer-row.active {
+      background: rgba(201,168,76,0.15);
+      border-color: rgba(201,168,76,0.45);
+    }
+    .prayer-row.active .prayer-name { color: #C9A84C; }
+    .prayer-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      margin-left: 12px;
+      flex-shrink: 0;
+    }
+    .prayer-name {
+      font-family: 'Amiri', serif;
+      font-size: 18px;
+      color: #F7F3E9;
+      flex: 1;
+    }
+    .prayer-name-en {
+      font-size: 11px;
+      color: rgba(247,243,233,0.4);
+      margin-top: 1px;
+    }
+    .prayer-time {
+      font-size: 16px;
+      font-weight: 500;
+      color: #E8D5A3;
+      letter-spacing: 1px;
+      direction: ltr;
+    }
+    .adhkar-section { padding: 0 16px 20px; display: none; }
+    .adhkar-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+    }
+    .adhkar-category {
+      font-size: 11px;
+      color: rgba(201,168,76,0.7);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    .adhkar-text {
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      color: #F7F3E9;
+      line-height: 1.9;
+      margin-bottom: 10px;
+    }
+    .adhkar-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+    .btn-count {
+      background: none;
+      border: none;
+      color: #C9A84C;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+      font-family: 'Tajawal', sans-serif;
+    }
+    .counter-num {
+      font-size: 14px;
+      font-weight: 700;
+      color: #C9A84C;
+      min-width: 28px;
+      text-align: center;
+    }
+    .repeat-info { font-size: 11px; color: rgba(232,213,163,0.5); }
+    .qibla-section { padding: 0 16px 20px; display: none; }
+    .compass-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 0 16px;
+    }
+    .compass {
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      border: 2px solid rgba(201,168,76,0.4);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+    }
+    .compass-arrow {
+      width: 4px; height: 80px;
+      background: linear-gradient(to top, transparent, #C9A84C);
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform: translateX(-50%) rotate(95deg);
+      transform-origin: bottom center;
+      border-radius: 2px 2px 0 0;
+    }
+    .compass-center {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #C9A84C;
+      z-index: 2;
+      position: absolute;
+    }
+    .compass-label {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Tajawal', sans-serif;
+    }
+    .lbl-n { top: 8px; left: 50%; transform: translateX(-50%); color: #C9A84C; }
+    .lbl-s { bottom: 8px; left: 50%; transform: translateX(-50%); color: rgba(247,243,233,0.35); }
+    .lbl-e { left: 8px; top: 50%; transform: translateY(-50%); color: rgba(247,243,233,0.35); }
+    .lbl-w { right: 8px; top: 50%; transform: translateY(-50%); color: rgba(247,243,233,0.35); }
+    .qibla-info { text-align: center; margin-top: 20px; }
+    .qibla-deg { font-size: 40px; font-weight: 700; color: #C9A84C; direction: ltr; }
+    .qibla-text { font-size: 14px; color: rgba(247,243,233,0.6); margin-top: 6px; }
+    .qibla-city { margin-top: 10px; font-size: 13px; color: rgba(201,168,76,0.7); }
+    .prayers-section { display: block; }
+    .footer {
+      margin-top: auto;
+      padding: 12px;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(247,243,233,0.25);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="header">
+      <div class="brand">DABINO</div>
+      <div class="brand-sub">مواقيت الصلاة والأذكار</div>
+      <div class="date-info" id="greg-date"></div>
+      <div class="hijri" id="hijri-date"></div>
+      <div class="location-bar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        <span>المغرب - الدار البيضاء</span>
+      </div>
+    </div>
+
+    <div class="next-prayer">
+      <div>
+        <div class="next-label">الصلاة القادمة</div>
+        <div class="next-name" id="next-prayer-name">المغرب</div>
+      </div>
+      <div style="text-align:center">
+        <div class="countdown" id="countdown">--:--:--</div>
+        <div class="count-label">باقي على الأذان</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('prayers', this)">أوقات الصلاة</button>
+      <button class="tab" onclick="switchTab('adhkar', this)">الأذكار</button>
+      <button class="tab" onclick="switchTab('qibla', this)">القبلة</button>
+    </div>
+
+    <div class="prayers-section" id="prayers-section">
+      <div class="prayers-grid" id="prayers-grid"></div>
+    </div>
+
+    <div class="adhkar-section" id="adhkar-section">
+      <div id="adhkar-list"></div>
+    </div>
+
+    <div class="qibla-section" id="qibla-section">
+      <div class="compass-wrap">
+        <div class="compass">
+          <span class="compass-label lbl-n">ش</span>
+          <span class="compass-label lbl-s">ج</span>
+          <span class="compass-label lbl-e">غ</span>
+          <span class="compass-label lbl-w">ش</span>
+          <div class="compass-arrow"></div>
+          <div class="compass-center"></div>
+        </div>
+        <div class="qibla-info">
+          <div class="qibla-deg">95°</div>
+          <div class="qibla-text">اتجاه القبلة من موقعك</div>
+          <div class="qibla-city">🕋 مكة المكرمة</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">DABINO © 2025</div>
+  </div>
+
+  <script>
+    const prayers = [
+      { name: 'الفجر',  en: 'Fajr',    icon: '🌙', color: '#1E3A5F', hour: 5,  min: 15 },
+      { name: 'الشروق', en: 'Sunrise', icon: '🌅', color: '#5C3A1E', hour: 6,  min: 45 },
+      { name: 'الظهر',  en: 'Dhuhr',   icon: '☀️', color: '#5C4A1E', hour: 12, min: 50 },
+      { name: 'العصر',  en: 'Asr',     icon: '🌤️', color: '#3A4A1E', hour: 16, min: 20 },
+      { name: 'المغرب', en: 'Maghrib', icon: '🌆', color: '#5C2E1E', hour: 19, min: 35 },
+      { name: 'العشاء', en: 'Isha',    icon: '🌃', color: '#1E2A5C', hour: 21, min: 0  },
+    ];
+
+    const adhkarData = [
+      { cat: 'أذكار الصباح', text: 'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ', repeat: 1,   count: 0 },
+      { cat: 'أذكار الصباح', text: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', repeat: 100, count: 0 },
+      { cat: 'أذكار المساء', text: 'أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ', repeat: 3,   count: 0 },
+      { cat: 'التسبيح',      text: 'سُبْحَانَ اللهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ', repeat: 33,  count: 0 },
+      { cat: 'الاستغفار',    text: 'أَسْتَغْفِرُ اللهَ وَأَتُوبُ إِلَيْهِ', repeat: 100, count: 0 },
+    ];
+
+    function getGregorianDate() {
+      return new Date().toLocaleDateString('ar-MA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+    function getHijriDate() {
+      try {
+        return new Date().toLocaleDateString('ar-SA-u-ca-islamic', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      } catch(e) { return ''; }
+    }
+    document.getElementById('greg-date').textContent = getGregorianDate();
+    document.getElementById('hijri-date').textContent = getHijriDate();
+
+    function getNextPrayerIdx() {
+      const now = new Date();
+      const curMins = now.getHours() * 60 + now.getMinutes();
+      for (let i = 0; i < prayers.length; i++) {
+        if (prayers[i].hour * 60 + prayers[i].min > curMins) return i;
+      }
+      return 0;
+    }
+
+    function renderPrayers() {
+      const nextIdx = getNextPrayerIdx();
+      const grid = document.getElementById('prayers-grid');
+      grid.innerHTML = '';
+      prayers.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'prayer-row' + (i === nextIdx ? ' active' : '');
+        row.innerHTML = `
+          <div class="prayer-icon" style="background:${p.color}33">${p.icon}</div>
+          <div style="flex:1">
+            <div class="prayer-name">${p.name}</div>
+            <div class="prayer-name-en">${p.en}</div>
+          </div>
+          <div class="prayer-time">${String(p.hour).padStart(2,'0')}:${String(p.min).padStart(2,'0')}</div>
+        `;
+        grid.appendChild(row);
+      });
+      document.getElementById('next-prayer-name').textContent = prayers[nextIdx].name;
+    }
+
+    function updateCountdown() {
+      const nextIdx = getNextPrayerIdx();
+      const p = prayers[nextIdx];
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.hour, p.min, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+      const diff = Math.max(0, target - now);
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('countdown').textContent =
+        String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    }
+
+    function renderAdhkar() {
+      const list = document.getElementById('adhkar-list');
+      list.innerHTML = '';
+      adhkarData.forEach((a, i) => {
+        const card = document.createElement('div');
+        card.className = 'adhkar-card';
+        card.innerHTML = `
+          <div class="adhkar-category">${a.cat}</div>
+          <div class="adhkar-text">${a.text}</div>
+          <div class="adhkar-count">
+            <button class="btn-count" onclick="decCount(${i})">−</button>
+            <span class="counter-num" id="cnt-${i}">${a.count}</span>
+            <span class="repeat-info">/ ${a.repeat}</span>
+            <button class="btn-count" onclick="incCount(${i})">+</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function incCount(i) {
+      if (adhkarData[i].count < adhkarData[i].repeat) adhkarData[i].count++;
+      document.getElementById('cnt-' + i).textContent = adhkarData[i].count;
+    }
+    function decCount(i) {
+      if (adhkarData[i].count > 0) adhkarData[i].count--;
+      document.getElementById('cnt-' + i).textContent = adhkarData[i].count;
+    }
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('prayers-section').style.display = tab === 'prayers' ? 'block' : 'none';
+      document.getElementById('adhkar-section').style.display  = tab === 'adhkar'  ? 'block' : 'none';
+      document.getElementById('qibla-section').style.display   = tab === 'qibla'   ? 'block' : 'none';
+    }
+
+    renderPrayers();
+    renderAdhkar();
+    updateCountdown();
+    setInterval(() => { renderPrayers(); updateCountdown(); }, 1000);
+  </script>
+</body>
+</html>
